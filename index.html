@@ -801,7 +801,7 @@ function keyTask(e){const t=D.tasks[D.ti];if(!t)return;const k=e.key.toLowerCase
  if(t.type==='cw'){if(/^[a-z]$/.test(k)){cwType(k);e.preventDefault();}else if(e.key==='Backspace'){cwType('⌫');e.preventDefault();}else if(e.key==='Enter'){cwCheck();e.preventDefault();}}
  else if(t.type==='spell'&&/^[a-z]$/.test(k)){const b=[...dBody.querySelectorAll('.tiles .opt')].find(x=>!x.disabled&&x.dataset.c===k)||[...dBody.querySelectorAll('.tiles .opt')].find(x=>!x.disabled);if(b)b.click();}}
 function rightTxt(t){switch(t.type){case 'type':return ` Richtig ist: <b>${esc(t.a[0])}</b>`;case 'rewrite':return ` Richtig ist: <b>${esc(t.a[0])}.</b>`;case 'order':return ` Richtig ist: <b>${esc(t.items.join(' '))}</b>`;case 'sort':case 'tf':case 'ltf':case 'match':return '';case 'where':return ` Richtig ist: <b>${esc(t.q.replace('___',t.opts[0]))}</b>`;case 'sent':return ` Richtig ist: <b>${esc(t.s)}</b>`;case 'give':return ` Richtig ist: <b>${ITEMS[t.item].e} ${esc(ITEMS[t.item].n)}</b>`;case 'pic2':return ` Richtig ist: <b>${t.opts[0]}</b>`;case 'spell':return ` Richtig ist: <b>${esc(t.word)}</b>`;case 'ws':return '';case 'cw':return '';default:return ` Richtig ist: <b>${esc(t.opts[0])}</b>`;}}
-function feedback(score,t){const ok=score>0;D.answered=true;
+function feedback0(score,t){const ok=score>0;D.answered=true;
  const ex=GLOSS[t.w]?`<div style="font-weight:600;margin-top:6px">💡 <b>${esc(t.w)}</b> = ${esc(GLOSS[t.w])}</div>`:'';
  $('fbBox').innerHTML=`<div class="fb ${ok?'ok':'no'}">${score>=1?pick(t.type==='give'?['✔ Thank you! – Danke!','✔ Great, thanks!']:['✔ Great! – Super!','✔ Well done! – Gut gemacht!','✔ Excellent! – Klasse!','✔ That\'s right! – Richtig!']):ok?'✔ Halber Punkt!':'✘ Leider nicht.'+rightTxt(t)}${score<1?ex:''}</div>`;
  setMood(score>=1?'h':ok?'n':'t');
@@ -872,7 +872,7 @@ dNext.onclick=()=>{if(!D)return;const st=D.st;try{speechSynthesis.cancel();}catc
  if(D.phase==='intro'){if(D.li<D.intro.length-1){D.li++;renderDlg();autoSay(D.intro[D.li]);}else{D.phase='task';D.ti=0;renderDlg();}return;}
  if(D.phase==='task'){if(!D.answered)return;if(D.ti<D.tasks.length-1){D.ti++;renderDlg();}else{finishStation();}return;}
  if(D.phase==='outro'){if(D.choices)return;closeDlg();if(!S.next)endGame();else if(D.chapterEnd)showChapter(D.chapterEnd);else{const n=nextSt();toast(`🧭 Als Nächstes: ${n.name} – ${n.place}`);}}};
-function finishStation(){const st=D.st;S.res[st.id]={c:D.res.reduce((a,b)=>a+b,0),n:D.tasks.length};S.done[st.id]=true;S.route.push(st.id);D.phase='outro';sfx('star');
+function finishStation0(){const st=D.st;S.res[st.id]={c:D.res.reduce((a,b)=>a+b,0),n:D.tasks.length};S.done[st.id]=true;S.route.push(st.id);D.phase='outro';sfx('star');
  addItems(st.gives);
  const c=CH();const pool=c.mid.filter(id=>!S.done[id]);D.choices=null;D.chapterEnd=false;
  const fi=c.first.indexOf(st.id),li=c.last.indexOf(st.id);
@@ -967,8 +967,8 @@ function addCoins(n,why){dashInit();if(!n)return;S.coins+=n;dashHud();if(why){co
 function dashHud(){dashInit();const b=$('dashBtn');if(!b)return;const t=tixLeft();b.innerHTML=`🪙 <b>${S.coins}</b><span class="dsep"></span>🎮 Spiele <small>${t>=99?'∞':'🎟'+t}</small>`;}
 function lvUnlocked(L){return S.ended||Object.keys(S.done).length>=L.need;}
 /* Münzen für Aufgaben */
-{const _fb=feedback;feedback=function(score,t){_fb(score,t);const n=score>=1?5:score>0?2:0;if(n){addCoins(n,1);const fb=$('fbBox').querySelector('.fb');if(fb)fb.insertAdjacentHTML('beforeend',` <span class="coin">+${n} 🪙</span>`);}saveGame();};}
-{const _fs=finishStation;finishStation=function(){const st=D&&D.st;_fs();dashInit();if(st&&starsFor(st.id)===3){const c=Math.min(S.ch,CHAPTERS.length);S.tix[c]=Math.min(5,tixLeft()+1);addCoins(10,1);setTimeout(()=>toast('⭐⭐⭐ 3 Sterne! +10 🪙 und +1 🎟 für die Spielehalle'),900);}dashHud();saveGame();};}
+function feedback(score,t){{feedback0(score,t);const n=score>=1?5:score>0?2:0;if(n){addCoins(n,1);const fb=$('fbBox').querySelector('.fb');if(fb)fb.insertAdjacentHTML('beforeend',` <span class="coin">+${n} 🪙</span>`);}saveGame();};}
+function finishStation(){{const st=D&&D.st;finishStation0();dashInit();if(st&&starsFor(st.id)===3){const c=Math.min(S.ch,CHAPTERS.length);S.tix[c]=Math.min(5,tixLeft()+1);addCoins(10,1);setTimeout(()=>toast('⭐⭐⭐ 3 Sterne! +10 🪙 und +1 🎟 für die Spielehalle'),900);}dashHud();saveGame();};}
 
 /* ---------- Hub (Menü) ---------- */
 let DS=null,dRaf=0;
