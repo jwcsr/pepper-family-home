@@ -31,6 +31,25 @@ input.name{font-size:18px}
 .card{-webkit-user-select:text}
 button,.btn,.opt,.hb{touch-action:manipulation}
 </style>
+<script id="oldfix">/* ältere iPads (iOS 12–14): Pointer-Events nachrüsten + Fehler sichtbar machen */
+(function(){
+if(!window.PointerEvent&&('ontouchstart' in window)){
+ var EP=Element.prototype;if(!EP.setPointerCapture){EP.setPointerCapture=function(){};EP.releasePointerCapture=function(){};}
+ var fire=function(type,t){var ev=document.createEvent('Event');ev.initEvent(type,true,true);ev.pointerId=t.identifier+1;ev.pointerType='touch';ev.clientX=t.clientX;ev.clientY=t.clientY;ev.pageX=t.pageX;ev.pageY=t.pageY;ev.button=0;ev.buttons=type==='pointerup'?0:1;ev.isPrimary=true;var tg=t.target;if(tg&&tg.nodeType!==1)tg=tg.parentNode;(tg||document).dispatchEvent(ev);};
+ var h=function(type){return function(e){for(var i=0;i<e.changedTouches.length;i++)fire(type,e.changedTouches[i]);if(type==='pointermove'){var t=e.target;if(t&&t.closest&&t.closest('#cv,#joy,#dashCv,#mgc,#mini,canvas'))e.preventDefault();}};};
+ document.addEventListener('touchstart',h('pointerdown'),{passive:true,capture:true});
+ document.addEventListener('touchmove',h('pointermove'),{passive:false,capture:true});
+ document.addEventListener('touchend',h('pointerup'),{passive:true,capture:true});
+ document.addEventListener('touchcancel',h('pointercancel'),{passive:true,capture:true});
+}
+/* Doppeltipp-/Pinch-Zoom der Seite verhindern (Spiel-Zoom bleibt) */
+var lastEnd=0;document.addEventListener('touchend',function(e){var t=e.target,n=Date.now();if(n-lastEnd<350&&!(t&&t.closest&&t.closest('input,textarea,select'))){e.preventDefault();if(t&&t.click&&t.closest&&t.closest('button,.btn,.opt,.hb,[data-i],[data-l],[data-r]'))t.click();}lastEnd=n;},{passive:false});
+document.addEventListener('dblclick',function(e){e.preventDefault();},{passive:false});
+['gesturestart','gesturechange','gestureend'].forEach(function(g){document.addEventListener(g,function(e){e.preventDefault();},{passive:false});});
+var shown=0;window.addEventListener('error',function(e){if(shown++)return;try{var d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:#fff3cd;color:#5a3a00;border:2px solid #d9a400;border-radius:10px;padding:8px 12px;font:600 13px sans-serif';d.textContent='⚠️ Technischer Hinweis für die Lehrkraft: '+(e.message||'Fehler')+' (Zeile '+(e.lineno||'?')+')';d.onclick=function(){d.remove?d.remove():d.parentNode.removeChild(d);};document.body.appendChild(d);}catch(_){}});
+})();
+</script>
+<style id="tapfix">html,body,#cv,#joy,canvas{touch-action:manipulation}</style>
 <script id="iosfixjs">/* ältere iPads: roundRect nachrüsten */
 (function(){var P=window.CanvasRenderingContext2D&&CanvasRenderingContext2D.prototype;if(P&&!P.roundRect){P.roundRect=function(x,y,w,h,r){var a=Array.isArray(r)?r:[r||0];var tl=a[0]||0,tr=a.length>1?a[1]:tl,br=a.length>2?a[2]:tl,bl=a.length>3?a[3]:(a.length>1?a[1]:tl);if(a.length===2){br=tl;}this.moveTo(x+tl,y);this.lineTo(x+w-tr,y);this.quadraticCurveTo(x+w,y,x+w,y+tr);this.lineTo(x+w,y+h-br);this.quadraticCurveTo(x+w,y+h,x+w-br,y+h);this.lineTo(x+bl,y+h);this.quadraticCurveTo(x,y+h,x,y+h-bl);this.lineTo(x,y+tl);this.quadraticCurveTo(x,y,x+tl,y);return this;};}
 document.addEventListener("DOMContentLoaded",function(){var n=document.getElementById("nm"),g=document.getElementById("bGo");if(n&&g)n.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();n.blur();g.click();}});});})();
