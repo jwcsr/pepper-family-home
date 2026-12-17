@@ -70,7 +70,7 @@ document.addEventListener("DOMContentLoaded",function(){var n=document.getElemen
 .sumit,.learn,.vw,.arcb,.learn li,.sumit p{color:#10324a!important}.sumit .muted,.arcb .muted,.vw span{color:#4a5a6a!important}
 .learn{background:#eaf7ee;border:2px solid #3aa655;border-radius:14px;padding:10px 14px;margin:8px 0 12px;text-align:left}.learn ul{margin:0;padding-left:20px}.learn li{margin:3px 0}
 </style>
-<style id="ldfix">/* light-dark() gibt es auf älteren iPads nicht */
+<style>.pcbox{background:#fff8e6;border:2px dashed #e0a020;border-radius:12px;padding:8px 12px;margin:10px 0;color:#10324a;font-weight:700}.pcbox span{display:block;font-size:13px;font-weight:600;color:#4a5a6a}.pcode{font-family:ui-monospace,Menlo,monospace;letter-spacing:1px;font-size:17px;color:#10324a;-webkit-user-select:text;user-select:text}.pcode.big{display:block;font-size:22px;background:#fff;border:3px solid #10324a;border-radius:12px;padding:10px;word-break:break-all}#pcodeOv{z-index:45}</style><style id="ldfix">/* light-dark() gibt es auf älteren iPads nicht */
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--parch:#12303f;--parch2:#1b4152;--ink:#eaf7fb;--soft:#a9d3e2;--line:#2f6378}}
 :root[data-theme=dark]{--parch:#12303f;--parch2:#1b4152;--ink:#eaf7fb;--soft:#a9d3e2;--line:#2f6378}
 </style>
@@ -174,6 +174,8 @@ input.name{font:inherit;font-size:18px;padding:10px 14px;border-radius:12px;bord
 <p class="row"><label for="nm" style="font-weight:800">Dein Vorname:</label><input class="name" id="nm" maxlength="24" autocomplete="off" placeholder="z. B. Lena"></p>
 <p class="row" style="margin:6px 0 0"><label style="display:flex;gap:10px;align-items:center;font-weight:800;cursor:pointer"><input type="checkbox" id="auto" style="width:24px;height:24px;accent-color:#e4572e"> 🔊 Alles automatisch vorlesen <span class="muted" style="font-weight:600">(mit Kopfhörern)</span></label></p>
 <p class="row" style="margin-top:14px"><button class="btn alt" id="bTest">🔊 Ton testen</button><button class="btn" id="bGo">Los geht's! ▶</button></p>
+<p style="margin:8px 0 0"><button class="btn alt" id="bHaveCode">🔑 Ich habe einen Speicher-Code</button></p>
+<div id="haveBox" style="display:none;margin:8px 0 0"><input class="name" id="codeIn" maxlength="36" autocomplete="off" autocapitalize="characters" placeholder="LENA-XXXXX-XXXXX-XXXXX-XXXXX" style="text-transform:uppercase;width:100%"><p class="err" id="codeErr" style="color:#c1121f;font-weight:800;margin:4px 0"></p><button class="btn" id="bLoadCode">▶ Mit Code weiterspielen</button></div>
 <p class="muted" id="loadMsg">2 Kapitel · zusammen ca. 45 Minuten · Dein Spielstand wird gespeichert.</p>
 <p style="margin:4px 0 0"><button class="btn alt" id="bTeach" style="min-height:40px;font-size:14px;padding:6px 12px">🔑 Für Lehrkräfte: Prüfcode checken</button></p>
 </div></div></div>
@@ -260,7 +262,7 @@ input.name{font:inherit;font-size:18px;padding:10px 14px;border-radius:12px;bord
  <div class="pill" id="stat">⭐ 0 · 0/9</div>
  <div class="pill" id="goal">Next<small></small></div>
  <div style="display:flex;flex-direction:column;align-items:flex-end;pointer-events:none">
-  <div class="row" style="gap:6px;pointer-events:none"><button class="hb" id="bBag" title="Meine Tasche" aria-label="Meine Tasche öffnen">🎒<span id="bagN">3</span></button><button class="hb" id="bSum" title="Lernzettel" aria-label="Lernzettel öffnen">📒</button><button class="hb" id="bArc" title="Spielhalle" aria-label="Spielhalle öffnen">🎮</button><button class="hb" id="bHelp" title="So geht's" aria-label="Hilfe">❓</button><button class="hb" id="bAuto" title="Automatisch vorlesen an/aus" aria-label="Automatisch vorlesen an oder aus">🔈</button><button class="hb" id="bWay" title="Weg zeigen" aria-label="Weg zur nächsten Person zeigen">🧭</button><button class="hb" id="bFs" title="Vollbild" aria-label="Vollbild">⛶</button></div>
+  <div class="row" style="gap:6px;pointer-events:none"><button class="hb" id="bBag" title="Meine Tasche" aria-label="Meine Tasche öffnen">🎒<span id="bagN">3</span></button><button class="hb" id="bPCode" title="Speicher-Code" aria-label="Speicher-Code zeigen">💾</button><button class="hb" id="bSum" title="Lernzettel" aria-label="Lernzettel öffnen">📒</button><button class="hb" id="bArc" title="Spielhalle" aria-label="Spielhalle öffnen">🎮</button><button class="hb" id="bHelp" title="So geht's" aria-label="Hilfe">❓</button><button class="hb" id="bAuto" title="Automatisch vorlesen an/aus" aria-label="Automatisch vorlesen an oder aus">🔈</button><button class="hb" id="bWay" title="Weg zeigen" aria-label="Weg zur nächsten Person zeigen">🧭</button><button class="hb" id="bFs" title="Vollbild" aria-label="Vollbild">⛶</button></div>
   <canvas id="mini" width="320" height="240" aria-label="Karte"></canvas>
  </div>
 </div>
@@ -329,6 +331,7 @@ input.name{font:inherit;font-size:18px;padding:10px 14px;border-radius:12px;bord
 <div class="ov" id="fun"><canvas id="func"></canvas><button id="funX" aria-label="Spiel beenden">✕</button><div id="funEnd"></div></div>
 <div class="ov" id="arc"><div class="card"><div class="pad"><h2 style="margin:0 0 4px">🎮 Spielhalle</h2><p style="margin:0 0 12px;font-weight:800">🎟️ Deine Tickets: <span id="arcTix">0</span> <span class="muted" style="font-weight:600">· Für jede geschaffte Station bekommst du 2 Tickets (bei 90 % sogar 3).</span></p><div id="arcList"></div><p class="row" style="margin:10px 0 0"><button class="btn alt" id="arcX">Zurück in die Stadt</button></p></div></div></div>
 <div class="ov" id="sum"><div class="card"><div class="pad"><h2 style="margin:0 0 8px">📒 Mein Lernzettel</h2><div id="sumHead"></div><div id="sumTabs"><button data-tab="story">📖 Story</button><button data-tab="words">🔤 Wörter</button><button data-tab="gram">📘 Grammatik</button></div><div id="sumBody"></div><p class="row" style="margin:14px 0 0"><button class="btn" id="sumX">Weiter ▶</button></p></div></div></div>
+<div class="ov" id="pcodeOv"><div class="card" style="width:min(520px,100%);text-align:center"><div class="pad"><h2 style="margin:0 0 6px">💾 Dein Speicher-Code</h2><p style="margin:0 0 10px">Schreib den Code ab oder mach ein Foto. Auf einem anderen iPad tippst du auf der Startseite auf <b>🔑 Ich habe einen Speicher-Code</b>.</p><div class="pcode big" id="pcodeTxt"></div><p class="row" style="justify-content:center;margin:12px 0 0"><button class="btn" id="pcodeX">OK ✓</button></p></div></div></div>
 <!-- Urkunde -->
 <style>
 #end .card{width:min(780px,100%);background:#fffdf6;border:4px solid #1f5fa8;color:#10324a}
@@ -667,7 +670,7 @@ mini.addEventListener('pointerup',e=>{const r=mini.getBoundingClientRect();walkT
 /* ================= SCHLEIFE ================= */
 let nearSt=null,last=performance.now(),T=0;
 const CLOUDS=[0,1,2,3,4].map(i=>({x:i*9,y:3+i*5.3,r:2.4+i%3,s:.25+i*.04}));
-function busy(){return ['dlg','mg','end','start','teach','howto','bagOv','chap','gram','fun','arc','sum'].some(id=>$(id).classList.contains('on'));}
+function busy(){return ['dlg','mg','end','start','teach','howto','bagOv','chap','gram','fun','arc','sum','pcodeOv'].some(id=>$(id).classList.contains('on'));}
 function canAt(x,y){const r=.3;return !isB(Math.floor(x-r),Math.floor(y-r*.6))&&!isB(Math.floor(x+r),Math.floor(y-r*.6))&&!isB(Math.floor(x-r),Math.floor(y+r*.4))&&!isB(Math.floor(x+r),Math.floor(y+r*.4));}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.05);last=now;T+=dt;if(!WORLD||window.__funOn)return;
  PL.moving=false;
@@ -759,7 +762,7 @@ function renderDlg(){const st=D.st;dNext.disabled=false;dNext.style.display='';
   $('dStep').textContent=`Gespräch ${D.li+1}/${D.intro.length}`;dNext.textContent=D.li<D.intro.length-1?'Weiter ▶':'Zu den Aufgaben ▶';return;}
  if(D.phase==='task'){setMood('n');renderTask();return;}
  if(D.phase==='outro'){const c=D.res.reduce((a,b)=>a+b,0),n=D.tasks.length;const s=starsFor(st.id);setMood('h');
-  let h=`<p class="stars" aria-label="${s} von 3 Sternen">${'⭐'.repeat(s)}${'☆'.repeat(3-s)}</p><p style="font-weight:800;font-size:19px;margin:0 0 10px">${fmt(c)} von ${n} Punkten!</p><p class="say">${speakBtn(st.outro)} ${md(st.outro)}</p>`;
+  let h=`<p class="stars" aria-label="${s} von 3 Sternen">${'⭐'.repeat(s)}${'☆'.repeat(3-s)}</p><p style="font-weight:800;font-size:19px;margin:0 0 10px">${fmt(c)} von ${n} Punkten!</p><div class="pcbox">💾 Dein Speicher-Code: <b class="pcode">${makeCode()}</b><span>Schreib ihn ab oder mach ein Foto – damit spielst du auf jedem iPad weiter.</span></div><p class="say">${speakBtn(st.outro)} ${md(st.outro)}</p>`;
   if(st.gives.length)h+=`<div class="newit">🎒 Neu in deiner Tasche: ${st.gives.map(id=>`<span>${ITEMS[id].e} <b>${esc(ITEMS[id].n)}</b></span>`).join(' ')}</div>`;
   if(D.choices){h+=`<h3 class="chq">🔀 Wohin willst du als Nächstes? <span class="muted" style="font-weight:700;font-size:14px;display:block">Du entscheidest selbst!</span></h3><div class="opts">`+D.choices.map(id=>{const t=byId(id);const it=Object.entries(ITEMS).find(([k,v])=>v.f===t.name&&S.bag.includes(k));
    return `<button class="opt ch" data-ch="${id}"><span class="chw">${esc(t.want)}</span><span class="muted" style="display:block;font-size:14px">→ ${esc(t.name)} · ${esc(t.place)}${it?' · mitbringen: '+it[1].e:''}</span></button>`;}).join('')+'</div>';
@@ -1228,7 +1231,56 @@ $('bSum').onclick=function(){openSum('story');};
 $('bArc').onclick=function(){FUN.openArc();};
 $('sumBody').addEventListener('click',function(e){var b=e.target.closest('[data-say],[data-sayx]');if(b)say(b.dataset.say||b.dataset.sayx);});
 
-window.__fun=FUN;function startGame(id){FUN.openArc();}
+/* ================= SPEICHER-CODE · weiterspielen auf jedem iPad ================= */
+var CALPH='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+function cBits(v,n){var o=[];for(var i=n-1;i>=0;i--)o.push(Math.floor(v/Math.pow(2,i))%2);return o;}
+function cNum(b){var v=0;for(var i=0;i<b.length;i++)v=v*2+b[i];return v;}
+function cFnv(t){var h=2166136261;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h>>>0;}
+function cName(n){n=String(n||'').toUpperCase().replace(/Ä/g,'AE').replace(/Ö/g,'OE').replace(/Ü/g,'UE').replace(/ß/g,'SS').replace(/[^A-Z]/g,'');return (n||'X').slice(0,8);}
+var PERMS=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+function permOf(ch){var mid=CHAPTERS[ch].mid,order=S.route.filter(function(id){return mid.indexOf(id)>=0;}).map(function(id){return mid.indexOf(id);});
+ for(var i=0;i<3;i++)if(order.indexOf(i)<0)order.push(i);for(var k=0;k<6;k++)if(PERMS[k].join()===order.join())return k;return 0;}
+function lookIdx(k,list){if(typeof AVO==='undefined'||!S.look)return 0;var v=S.look[k],i=-1;list.forEach(function(x,j){if((Array.isArray(x)?x[0]:x)===v)i=j;});return Math.max(0,i);}
+function codeBits(){var b=[];b=b.concat(cBits(Math.min(10,S.route.length),4),cBits(permOf(0),3),cBits(permOf(1),3));
+ STATIONS.forEach(function(s){b=b.concat(cBits(starsFor(s.id),2));});
+ b=b.concat(cBits(Math.min(255,Math.round((S.correct||0)*2)),8),cBits(Math.min(127,S.answered||0),7),cBits(Math.min(15,S.tix||0),4),cBits((S.av||0)%4,2));
+ var hasA=typeof AVO!=='undefined';
+ [['skin',3],['hs',4],['hair',4],['eye',3],['shirt',4],['pants',3],['shoes',3],['acc',4],['accc',3]].forEach(function(f){b=b.concat(cBits(hasA?lookIdx(f[0],AVO[f[0]]):0,f[1]));});
+ b=b.concat(cBits(hasA&&S.look?1:0,1));return b;}
+function makeCode(){var np=cName(S.name),b=codeBits(),ck=cFnv(np+'|'+b.join('')+'|PepperFH')%4096;b=b.concat(cBits(ck,12));while(b.length<100)b.push(0);
+ var t='';for(var i=0;i<100;i+=5)t+=CALPH[cNum(b.slice(i,i+5))];return np+'-'+t.slice(0,5)+'-'+t.slice(5,10)+'-'+t.slice(10,15)+'-'+t.slice(15);}
+function readPCode(c){c=String(c||'').toUpperCase().replace(/\s+/g,'').replace(/[–—_.]/g,'-');var m=c.match(/^([A-Z]{1,8})-?([2-9A-Z]{5})-?([2-9A-Z]{5})-?([2-9A-Z]{5})-?([2-9A-Z]{5})$/);if(!m)return null;
+ var t=m[2]+m[3]+m[4]+m[5],b=[];for(var i=0;i<20;i++){var k=CALPH.indexOf(t[i]);if(k<0)return null;b=b.concat(cBits(k,5));}
+ var n=b.length;var L=4+3+3+20+8+7+4+2+31+1;var data=b.slice(0,L),ck=cNum(b.slice(L,L+12));if(cFnv(m[1]+'|'+data.join('')+'|PepperFH')%4096!==ck)return null;
+ var p=0;function rd(k){var v=cNum(data.slice(p,p+k));p+=k;return v;}
+ var o={name:m[1].charAt(0)+m[1].slice(1).toLowerCase(),cnt:rd(4),p1:rd(3),p2:rd(3),stars:[]};for(var j=0;j<10;j++)o.stars.push(rd(2));
+ o.correct=rd(8)/2;o.answered=rd(7);o.tix=rd(4);o.av=rd(2);o.look={};[['skin',3],['hs',4],['hair',4],['eye',3],['shirt',4],['pants',3],['shoes',3],['acc',4],['accc',3]].forEach(function(f){o.look[f[0]]=rd(f[1]);});o.hasLook=rd(1);return o;}
+/* Spielstand aus dem Code nachbauen (gleiche Logik wie beim Abschluss einer Station) */
+function applyPCode(o){S.name=o.name;S.done={};S.res={};S.route=[];S.from={};S.bag=START_BAG.slice();S.got=[];S.hasMap=false;S.unlocked={};S.ch=1;S.next=CHAPTERS[0].first[0];S.ended=false;S.mistakes=new Map();S.mg=S.mg||{};
+ var order=[];[0,1].forEach(function(ci){var c=CHAPTERS[ci],pm=PERMS[ci?o.p2:o.p1];order=order.concat(c.first,pm.map(function(i){return c.mid[i];}),c.last);});
+ order.slice(0,o.cnt).forEach(function(id){var st=byId(id),i=STATIONS.indexOf(st),n=st.tasks.length,sv=o.stars[i];
+  S.res[id]={c:Math.round(n*(sv===3?1:sv===2?.75:sv===1?.4:0)*2)/2,n:n};S.done[id]=true;S.route.push(id);
+  st.tasks.forEach(function(t){if(t.type==='give')S.bag=S.bag.filter(function(x){return x!==t.item;});});
+  (st.gives||[]).forEach(function(g){if(S.bag.indexOf(g)<0)S.bag.push(g);if(ITEMS[g].sv&&S.got.indexOf(g)<0)S.got.push(g);if(g==='map')S.hasMap=true;});
+  var c=CHAPTERS[S.ch-1],pool=c.mid.filter(function(x){return !S.done[x];}),fi=c.first.indexOf(id),li=c.last.indexOf(id);
+  if(fi>=0&&fi<c.first.length-1)S.next=c.first[fi+1];
+  else if(li>=0){if(c.last[li+1])S.next=c.last[li+1];else{var nx=CHAPTERS[c.n];S.ch=c.n+1;S.next=nx?nx.first[0]:null;}}
+  else{S.next=pool.length?pool[0]:c.last[0];}});
+ S.correct=o.correct;S.answered=o.answered;S.tix=o.tix;S.av=o.av;
+ GAMES.forEach(function(g){if(S.route.length>=g.need)S.unlocked[g.id]=true;});
+ if(typeof AVO!=='undefined'&&o.hasLook){var L={};Object.keys(o.look).forEach(function(k){var x=AVO[k][o.look[k]]||AVO[k][0];L[k]=Array.isArray(x)?x[0]:x;});S.look=L;}
+ if(!S.next)S.ended=true;}
+function showPCode(){$('pcodeTxt').textContent=makeCode();$('pcodeOv').classList.add('on');}
+$('pcodeX').onclick=function(){$('pcodeOv').classList.remove('on');};
+if($('bPCode'))$('bPCode').onclick=showPCode;
+$('bHaveCode').onclick=function(){$('haveBox').style.display=$('haveBox').style.display==='block'?'none':'block';try{$('codeIn').focus();}catch(e){}};
+$('bLoadCode').onclick=function(){var o=readPCode($('codeIn').value);if(!o){$('codeErr').textContent='Dieser Code stimmt nicht. Bitte genau abschreiben (ohne 0, 1, O und I).';return;}
+ $('codeErr').textContent='';applyPCode(o);if(S.hasMap&&$('mini'))$('mini').style.display='block';
+ var n=nextSt();if(n){var q=[n.tile[0]+.5,n.tile[1]+1.6];if(!isB(Math.floor(q[0]),Math.floor(q[1]))){PL.x=q[0];PL.y=q[1];}}
+ if(beginPlay()){saveGame();toast('Welcome back, '+S.name+'! Kapitel '+Math.min(S.ch,CHAPTERS.length)+'.');if(S.ended)setTimeout(endGame,600);}};
+$('codeIn').onkeydown=function(e){if(e.key==='Enter')$('bLoadCode').click();};
+
+window.__fun=FUN;window.__pc={makeCode:makeCode,readPCode:readPCode,applyPCode:applyPCode};function startGame(id){FUN.openArc();}
 requestAnimationFrame(loop);
 })();
 </script>
